@@ -1,0 +1,57 @@
+﻿from pathlib import Path
+from dataclasses import dataclass
+import yaml
+
+BASE_DIR = Path(__file__).resolve().parents[1]
+CONFIGS_DIR = BASE_DIR / "configs"
+DATA_DIR = BASE_DIR / "data"
+
+APP_CONFIG_PATH = CONFIGS_DIR / "app.yaml"
+THRESHOLDS_PATH = CONFIGS_DIR / "thresholds.yaml"
+SYMBOLS_PATH = CONFIGS_DIR / "symbols.yaml"
+SESSIONS_PATH = CONFIGS_DIR / "sessions.yaml"
+
+
+@dataclass
+class AppConfig:
+    symbol: str
+    tf: str
+    htf: str
+    lookback_days: int
+    paper_mode: bool
+    position_size_usd: float
+    max_position_size_usd: float
+    health_port: int
+    prometheus_port: int
+
+
+def load_yaml(path: Path) -> dict:
+    with path.open("r", encoding="utf-8") as f:
+        return yaml.safe_load(f)
+
+
+def load_app_config() -> AppConfig:
+    cfg = load_yaml(APP_CONFIG_PATH)
+    data = cfg["data"]
+    exec_cfg = cfg["execution"]
+    mon = cfg["monitoring"]
+    return AppConfig(
+        symbol=data["symbol"],
+        tf=data["tf"],
+        htf=data["htf"],
+        lookback_days=data["lookback_days"],
+        paper_mode=exec_cfg["paper_mode"],
+        position_size_usd=exec_cfg["position_size_usd"],
+        max_position_size_usd=exec_cfg["max_position_size_usd"],
+        health_port=mon["health_port"],
+        prometheus_port=mon["prometheus_port"],
+    )
+
+
+RAW_DIR = DATA_DIR / "raw"
+BRONZE_DIR = DATA_DIR / "bronze"
+SILVER_DIR = DATA_DIR / "silver"
+GOLD_DIR = DATA_DIR / "gold"
+
+for d in (RAW_DIR, BRONZE_DIR, SILVER_DIR, GOLD_DIR):
+    d.mkdir(parents=True, exist_ok=True)
